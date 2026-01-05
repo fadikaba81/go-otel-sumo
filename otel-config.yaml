@@ -1,0 +1,36 @@
+receivers:  
+  otlp:
+     protocols:
+       grpc:
+         endpoint: 0.0.0.0:4317
+       http:
+         endpoint: 0.0.0.0:4318
+
+exporters:  
+  sumologic:
+    endpoint: "https://collectors.au.sumologic.com/receiver/v1/http/ZaVnC4dhaV3mRlPubRQzOT7y88dlkFPCq4KYUrW_4a0b18otQKgh_GfHU1w3nPvTM-iJxFkDiqRsORKBNLWgWQWzrUsgQS5aDistqFYU2E5ysMa1GNzvQQ=="
+    headers:
+      x-source_category: "order-api/traces"
+      x-source_name: "order-api"
+      x-source_host: "docker"
+  otlp/jaeger:
+    endpoint: jaeger:4317
+    tls:
+      insecure: true
+  debug:
+    verbosity: detailed
+
+service:
+  telemetry:
+    logs: 
+      level: debug
+  pipelines:
+    # logs: 
+    #   receivers: [otlp] 
+    #   exporters: [sumologic, debug]
+    traces:
+      receivers: [otlp] 
+      exporters: [sumologic, otlp/jaeger, debug]
+    # metrics:
+    #   receivers: [otlp] 
+    #   exporters: [sumologic, debug]

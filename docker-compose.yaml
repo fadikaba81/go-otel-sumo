@@ -1,0 +1,32 @@
+version: "3.9"
+
+services:
+  jaeger: 
+    image: jaegertracing/all-in-one:1.53
+    ports:
+      - "16686:16686"
+    environment:
+      - COLLECTOR_OTLP_ENABLED=true
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:latest
+    command: ["--config=/etc/otel/config.yaml"]
+    volumes:
+      - ./otel-config.yaml:/etc/otel/config.yaml
+
+  order-api:
+    build: .
+    environment:
+      - OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=otel-collector:4317
+      - OTEL_EXPORTER_OTLP_PROTOCOL=grpc
+      - OTEL_SERVICE_NAME=order-api
+      - OTEL_LOG_LEVEL=debug
+    depends_on:
+      - otel-collector
+    ports:
+      - "8080:8080"
+
+
+
+
+
